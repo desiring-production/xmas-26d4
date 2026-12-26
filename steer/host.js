@@ -9,7 +9,7 @@ export function host(frame, who) {
   const doc = () => frame.contentDocument, win = () => frame.contentWindow;
   const key = (type, k, code = k) => { try { doc().body.dispatchEvent(new (win().KeyboardEvent)(type, { key: k, code, bubbles: true, cancelable: true })); } catch {} };
   const hold = (m) => { for (let i = 0; i < 4; i++) if ((m ^ held) >> i & 1) key(m >> i & 1 ? 'keydown' : 'keyup', KEY[i]); held = m; };
-  const shown = (e) => e && !e.hidden && e.offsetParent !== null;
+  const shown = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
   const press = (k, code = k) => { key('keydown', k, code); key('keyup', k, code); };
   const what = {
     mom: { now(d) { const go = d.getElementById('go'), say = d.getElementById('say')?.textContent || '', left = d.getElementById('score'); return shown(go) ? { do: go.textContent.trim().slice(0, 40) } : /mess/i.test(say) ? { move: 'Slide the gold knob to vacuum' } : say ? { do: say.replace(/^(Click|Tap) the (.)/, (_, a, b) => 'Tap the ' + b).slice(0, 40) } : shown(left) && /left/.test(left.textContent) ? { move: 'Slide the gold knob to vacuum' } : {}; },
